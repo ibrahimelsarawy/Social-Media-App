@@ -7,7 +7,6 @@ export function useSavePost() {
   return useMutation({
     mutationFn: (postId) => toggleSavePost(postId),
 
-    // 💣 Optimistic Update
     onMutate: async (postId) => {
       await queryClient.cancelQueries({ queryKey: ["posts"] });
 
@@ -15,7 +14,6 @@ export function useSavePost() {
         queryKey: ["posts"],
       });
 
-      // 🔥 update posts
       previousPosts.forEach(([key]) => {
         queryClient.setQueryData(key, (old) => {
           if (!old?.pages) return old;
@@ -37,14 +35,12 @@ export function useSavePost() {
       return { previousPosts };
     },
 
-    // ❌ rollback
     onError: (err, postId, context) => {
       context.previousPosts.forEach(([key, data]) => {
         queryClient.setQueryData(key, data);
       });
     },
 
-    // ✅ sync
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["savedPosts"] });
     },

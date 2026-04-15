@@ -8,12 +8,12 @@ export function useSharePost() {
     mutationFn: sharePost,
 
     onSuccess: () => {
-      // ❌ مفيش toast هنا
+  
       queryClient.invalidateQueries({ queryKey: ["posts"] });
     },
 
     onError: () => {
-      // ❌ مفيش toast هنا برضه
+      
     },
   });
 }

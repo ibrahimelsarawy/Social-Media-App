@@ -82,14 +82,12 @@ export default function CommentsList({ comments = [], postOwnerId }) {
 
       formData.append("content", editedText);
 
-      // ✅ لو في صورة جديدة
       if (newImage) {
         formData.append("image", newImage);
       }
 
-      // ✅ لو المستخدم مسح الصورة
       if (!newImage && previewImage === null) {
-        formData.append("image", ""); // 👈 حسب الـ API (جرب null أو "")
+        formData.append("image", "");
       }
 
       return axios.put(
@@ -142,10 +140,6 @@ export default function CommentsList({ comments = [], postOwnerId }) {
       setReplyImage(null);
       setReplyPreview(null);
 
-      // ❌ متقفلش الريبل
-      // setReplyingId(null);
-
-      // ✅ ده المهم
       queryClient.invalidateQueries({
         queryKey: ["replies", variables.commentId],
       });
@@ -178,7 +172,6 @@ export default function CommentsList({ comments = [], postOwnerId }) {
         activeCommentId,
       ]);
 
-      // 🔥 امسح من UI فورًا
       queryClient.setQueryData(["replies", activeCommentId], (oldData) => {
         if (!oldData) return oldData;
 
@@ -200,7 +193,6 @@ export default function CommentsList({ comments = [], postOwnerId }) {
     },
 
     onError: (err, variables, context) => {
-      // رجّع القديم لو حصل error
       queryClient.setQueryData(
         ["replies", activeCommentId],
         context.previousReplies,
@@ -218,7 +210,7 @@ export default function CommentsList({ comments = [], postOwnerId }) {
     },
   });
 
-  //✅ 4. Update Reply API
+  //4. Update Reply API
 
   const { mutate: updateReply } = useMutation({
     mutationFn: ({ postId, replyId }) => {
@@ -240,7 +232,7 @@ export default function CommentsList({ comments = [], postOwnerId }) {
       toast.success("Updated ✏️");
 
       queryClient.invalidateQueries({
-        queryKey: ["replies", activeCommentId], // 🔥 المهم
+        queryKey: ["replies", activeCommentId],
       });
 
       setEditingReplyId(null);
@@ -294,9 +286,10 @@ export default function CommentsList({ comments = [], postOwnerId }) {
       if (!comments.length) return;
 
       const results = await Promise.all(
-        comments.map((c) => getRepliesCount(c.post, c._id)),
+        comments
+          .filter((c) => c.post && typeof c._id === "string")
+          .map((c) => getRepliesCount(c.post, c._id)),
       );
-
       const map = {};
       results.forEach((r) => {
         map[r.commentId] = r.count;
@@ -348,8 +341,7 @@ export default function CommentsList({ comments = [], postOwnerId }) {
   const commentsCount = comments?.length || 0;
   return (
     <div className="px-4 py-3 bg-[#f7f8fa] ">
-      {/* Empty */}
-      {/* 🔥 COMMENTS HEADER */}
+      {/* COMMENTS HEADER */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
         <div className="flex items-center gap-2">
           <p className="text-sm font-extrabold tracking-wide text-slate-700">
@@ -639,7 +631,7 @@ export default function CommentsList({ comments = [], postOwnerId }) {
                   </div>
                 </div>
 
-                {/* 🔥 REPLIES */}
+                {/*  REPLIES */}
 
                 {activeCommentId === c._id && (
                   <div className="relative mt-2 ml-5 pl-4">
@@ -686,7 +678,7 @@ export default function CommentsList({ comments = [], postOwnerId }) {
                                 </p>
                               </div>
 
-                              {/* 🔥 3 DOTS */}
+                              {/* 3 DOTS */}
                               {(canDelete || canEdit) && (
                                 <div className="relative">
                                   <button
@@ -773,7 +765,7 @@ export default function CommentsList({ comments = [], postOwnerId }) {
                                   </button>
                                   <button
                                     onClick={() => {
-                                      setUpdatingReplyId(r._id); // 🔥 يبدأ اللودينج
+                                      setUpdatingReplyId(r._id);
                                       updateReply({
                                         postId: c.post?._id || c.post,
                                         replyId: r._id,
@@ -864,7 +856,7 @@ export default function CommentsList({ comments = [], postOwnerId }) {
                       );
                     })}
 
-                    {/* 🔥 REPLY BOX */}
+                    {/*  REPLY BOX */}
                     {replyingId === c._id && (
                       <div className="mt-2">
                         <p className="text-[11px] font-semibold text-slate-500 mb-1">
@@ -967,9 +959,9 @@ export default function CommentsList({ comments = [], postOwnerId }) {
                                 }
                                 onClick={() =>
                                   replyMutate({
-                                    postId: c.post, // مهم
+                                    postId: c.post,
                                     commentId: c._id,
-                                    content: replyText, // 🔥 دي اللي ناقصة
+                                    content: replyText,
                                   })
                                 }
                                 className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#1877f2] text-white shadow-sm transition hover:bg-[#166fe5] disabled:cursor-not-allowed disabled:bg-[#9ec5ff] disabled:opacity-100"

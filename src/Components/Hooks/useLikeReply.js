@@ -5,43 +5,41 @@ export function useLikeReply(userId, activeCommentId) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ postId, replyId }) => {
-      return axios.put(
+    mutationFn: ({ postId, replyId }) =>
+      axios.put(
         `https://route-posts.routemisr.com/posts/${postId}/comments/${replyId}/like`,
         {},
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("userToken")}`,
           },
-        }
-      );
-    },
+        },
+      ),
 
-    // 🔥 OPTIMISTIC UPDATE
     onMutate: async ({ replyId }) => {
-      await queryClient.cancelQueries(["replies", activeCommentId]);
+      await queryClient.cancelQueries({
+        queryKey: ["replies", activeCommentId],
+      });
 
-      const previous = queryClient.getQueryData([
-        "replies",
-        activeCommentId,
-      ]);
+      const previous = queryClient.getQueryData(["replies", activeCommentId]);
 
       queryClient.setQueryData(["replies", activeCommentId], (old) => {
-        if (!old) return old;
+        if (!old?.data?.data?.replies) return old;
 
-        const replies = old.data.data.replies.map((r) => {
+        const updatedReplies = old.data.data.replies.map((r) => {
           if (r._id !== replyId) return r;
 
-          const isLiked = r.likes?.includes(userId);
+          const likesArr = r.likes || [];
+          const isLiked = likesArr.includes(userId);
+
+          const newLikes = isLiked
+            ? likesArr.filter((id) => id !== userId)
+            : [...likesArr, userId];
 
           return {
             ...r,
-            likes: isLiked
-              ? r.likes.filter((id) => id !== userId)
-              : [...(r.likes || []), userId],
-            likesCount: isLiked
-              ? (r.likesCount || 1) - 1
-              : (r.likesCount || 0) + 1,
+            likes: newLikes,
+            likesCount: newLikes.length,
           };
         });
 
@@ -51,7 +49,7 @@ export function useLikeReply(userId, activeCommentId) {
             ...old.data,
             data: {
               ...old.data.data,
-              replies,
+              replies: updatedReplies,
             },
           },
         };
@@ -60,16 +58,19 @@ export function useLikeReply(userId, activeCommentId) {
       return { previous };
     },
 
-    onError: (err, variables, context) => {
-      // ❌ رجّع القديم
-      queryClient.setQueryData(
-        ["replies", activeCommentId],
-        context.previous
-      );
+    onError: (_, __, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(
+          ["replies", activeCommentId],
+          context.previous,
+        );
+      }
     },
 
     onSettled: () => {
-      queryClient.invalidateQueries(["replies", activeCommentId]);
+      queryClient.invalidateQueries({
+        queryKey: ["replies", activeCommentId],
+      });
     },
   });
 }

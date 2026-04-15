@@ -5,7 +5,7 @@ export default function LikesModal({ isOpen, onClose, likes, isLoading }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="w-full max-w-[520px] rounded-2xl border border-slate-200 bg-white shadow-2xl">
+      <div className="w-full max-w-130 rounded-2xl border border-slate-200 bg-white shadow-2xl">
         
         {/* HEADER */}
         <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
@@ -25,7 +25,7 @@ export default function LikesModal({ isOpen, onClose, likes, isLoading }) {
         </div>
 
         {/* BODY */}
-        <div className="max-h-[420px] overflow-y-auto px-2 py-2">
+        <div className="max-h-105 overflow-y-auto px-2 py-2">
           <div className="space-y-1">
 
             {isLoading && (

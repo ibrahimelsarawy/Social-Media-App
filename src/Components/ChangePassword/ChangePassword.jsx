@@ -3,6 +3,7 @@ import { KeyRound } from "lucide-react";
 import { useChangePassword } from "../Hooks/useChangePassword";
 import { useEffect } from "react";
 import { FiEye, FiEyeOff } from "react-icons/fi";
+import { Helmet } from 'react-helmet';
 export default function ChangePassword() {
   const [form, setForm] = useState({
     currentPassword: "",
@@ -26,7 +27,7 @@ export default function ChangePassword() {
       [e.target.name]: e.target.value,
     });
 
-    setError(""); // 👈 مهم
+    setError(""); 
   };
   useEffect(() => {
     if (form.confirmPassword && form.newPassword !== form.confirmPassword) {
@@ -41,13 +42,11 @@ export default function ChangePassword() {
     setError("");
     setSuccess("");
 
-    // 🔥 منع نفس الباسورد
     if (form.currentPassword === form.newPassword) {
       setError("New password must be different from current password ");
       return;
     }
 
-    // 🔥 mismatch
     if (form.newPassword !== form.confirmPassword) {
       setError("Passwords do not match ");
       return;
@@ -59,7 +58,10 @@ export default function ChangePassword() {
     });
   };
   return (
+  
     <main className="min-h-screen  py-6">
+        <Helmet><title>Change Password | Route Posts</title></Helmet>
+
       <div className="mx-auto max-w-5xl px-3">
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           {/* HEADER */}
@@ -133,7 +135,6 @@ export default function ChangePassword() {
                   } bg-slate-50 focus:bg-white`}
                 />
 
-                {/* 👁️ ICON */}
                 <button
                   type="button"
                   onClick={() =>
@@ -206,8 +207,8 @@ export default function ChangePassword() {
                 !form.currentPassword ||
                 !form.newPassword ||
                 !form.confirmPassword ||
-                !isPasswordValid || // 🔥 مهم
-                error || // 🔥 مهم
+                !isPasswordValid || 
+                error || 
                 isPending ||
                 isSamePassword
               }

@@ -22,7 +22,7 @@ export function useChangePassword() {
         localStorage.setItem("userToken", newToken);
       }
 
-      toast.success("Password updated successfully ✅"); // 🔥 هنا
+      toast.success("Password updated successfully ✅"); 
     },
 
     onError: (err) => {

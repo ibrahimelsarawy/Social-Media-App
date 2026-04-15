@@ -1,19 +1,25 @@
 import React, { useRef, useState } from "react";
 import { FaImage, FaSmile } from "react-icons/fa";
 import { IoSend } from "react-icons/io5";
-import { FaEarthAfrica } from "react-icons/fa6";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { useContext } from "react";
 import { AuthContext } from "../../Context/AuthContext";
-
+import { FaEarthAfrica } from "react-icons/fa6";
+import { FaUserFriends } from "react-icons/fa";
+import { FaLock } from "react-icons/fa";
 export default function CreatePostCard() {
   const [text, setText] = useState("");
   const fileRef = useRef(null);
   const { userData } = useContext(AuthContext);
   const [imagePreview, setImagePreview] = useState(null);
   const [privacy, setPrivacy] = useState("public");
+  const privacyIcons = {
+    public: <FaEarthAfrica className="text-xs" />,
+    following: <FaUserFriends className="text-xs" />,
+    only_me: <FaLock className="text-xs" />,
+  };
   const canPost = text.trim() || imagePreview;
   const handleImage = (e) => {
     const file = e.target.files[0];
@@ -34,20 +40,74 @@ export default function CreatePostCard() {
   const { mutate, isPending } = useMutation({
     mutationFn: createPost,
 
+    onMutate: async (formData) => {
+      await queryClient.cancelQueries({
+        queryKey: ["posts"],
+        exact: false,
+      });
+      const previousPosts = queryClient.getQueriesData({
+        queryKey: ["posts"],
+      });
+
+      const text = formData.get("body");
+      const image = formData.get("image");
+      const privacyValue = formData.get("privacy");
+
+      queryClient.setQueriesData(
+        { queryKey: ["posts"] }, 
+        (old) => {
+          if (!old?.pages) return old;
+          const tempId = "temp-" + Date.now();
+
+          const newPost = {
+            _id: tempId,
+            body: text,
+            image: image ? URL.createObjectURL(image) : null,
+            createdAt: new Date().toISOString(),
+            user: userData,
+            privacy: privacyValue,
+            likes: [],
+            likesCount: 0,
+            commentsCount: 0,
+          };
+
+          return {
+            ...old,
+            pages: old.pages.map((page, index) => {
+              if (index === 0) {
+                return {
+                  ...page,
+                  posts: [newPost, ...(page.posts || [])],
+                };
+              }
+              return page;
+            }),
+          };
+        },
+      );
+
+      return { previousPosts };
+    },
+
+
+    onError: (err, variables, context) => {
+      context.previousPosts.forEach(([key, data]) => {
+        queryClient.setQueryData(key, data);
+      });
+
+      toast.error("Something went wrong ❌");
+    },
+
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["posts"] });
 
       toast.success("Post created successfully 🔥");
+
       setText("");
-      fileRef.current.value = "";
+      if (fileRef.current) fileRef.current.value = "";
       setImagePreview(null);
     },
-
-    onError: () => {
-      toast.error("Something went wrong ❌");
-    },
   });
-
   const removeImage = () => {
     setImagePreview(null);
     fileRef.current.value = "";
@@ -65,7 +125,7 @@ export default function CreatePostCard() {
 
     formData.append("privacy", privacy);
 
-    mutate(formData); // 🔥 React Query يتكفل بالباقي
+    mutate(formData);
   }
 
   return (
@@ -86,7 +146,7 @@ export default function CreatePostCard() {
           </p>
           {/* Privacy */}
           <div className="mt-1 inline-flex items-center gap-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
-            <FaEarthAfrica className="text-xs" />
+            {privacyIcons[privacy]}
 
             <select
               value={privacy}

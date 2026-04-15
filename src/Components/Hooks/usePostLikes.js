@@ -18,6 +18,6 @@ export function usePostLikes(postId) {
         }
       ),
 
-    enabled: !!postId, // يشتغل بس لما يبقى فيه id
+    enabled: !!postId,
   });
 }

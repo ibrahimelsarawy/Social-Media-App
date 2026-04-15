@@ -7,12 +7,12 @@ import axios from "axios";
 import { getUserPosts, getUserProfile } from "../Hooks/userApi";
 import { useNavigate } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
-import ProfileSkeleton from './../ProfileSkeleton/ProfileSkeleton';
-/* ===========================
-🔹 API FUNCTIONS
-=========================== */
+import ProfileSkeleton from "./../ProfileSkeleton/ProfileSkeleton";
+import { useEffect } from "react";
 
-// 1️⃣ Get My Profile
+
+
+// 1 Get My Profile
 const getMyProfile = async () => {
   const token = localStorage.getItem("userToken");
 
@@ -28,7 +28,7 @@ const getMyProfile = async () => {
   return data;
 };
 
-// 2️⃣ Get Saved Posts (ليّ بس)
+// 2 Get Saved Posts
 const getSavedPosts = async () => {
   const token = localStorage.getItem("userToken");
 
@@ -44,9 +44,6 @@ const getSavedPosts = async () => {
   return data;
 };
 
-/* ===========================
-🔹 COMPONENT
-=========================== */
 
 export default function Profile() {
   const { id } = useParams();
@@ -57,7 +54,7 @@ export default function Profile() {
   const [tab, setTab] = useState("posts");
   const navigate = useNavigate();
 
-  // 🔥 USER
+  //  USER
   const {
     data: user,
     isLoading,
@@ -73,18 +70,22 @@ export default function Profile() {
       }
     },
   });
-  // 👇 هنا حطه
-  // 🔥 هنا أهم جزء
   const userId = profileId || user?._id;
-
-  // 🔥 POSTS
+  useEffect(() => {
+    if (isMyProfile) {
+      document.title = "My Profile";
+    } else if (user?.name) {
+      document.title = `${user.name} | Profile`;
+    }
+  }, [user, isMyProfile]);
+  // POSTS
   const { data: postsData, isLoading: postsLoading } = useQuery({
     queryKey: ["userPosts", userId],
     queryFn: () => getUserPosts(userId),
-    enabled: !!userId, // 🔥 يمنع الغلط
+    enabled: !!userId,
   });
 
-  // 🔥 SAVED (ليّا بس)
+  // SAVED
   const { data: savedData, isLoading: savedLoading } = useQuery({
     queryKey: ["savedPosts"],
     queryFn: getSavedPosts,
@@ -100,7 +101,7 @@ export default function Profile() {
   return (
     <>
       <div className="w-[95%] sm:w-[90%] md:w-[85%] lg:w-[80%] mx-auto py-8">
-        {/* 🔙 BACK BUTTON */}
+        {/* BACK BUTTON */}
 
         <button
           onClick={() => navigate(-1)}

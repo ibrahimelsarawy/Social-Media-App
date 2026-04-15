@@ -7,18 +7,18 @@ export default function ImageCropModal({ image, onClose, onSave }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70">
-      <div className="w-[350px] rounded-2xl bg-white p-4">
+      <div className="w-87.5 rounded-2xl bg-white p-4">
         
         <h2 className="text-lg font-bold mb-2">
           Adjust profile photo
         </h2>
 
-        <div className="relative h-[300px] w-full bg-slate-200 rounded-xl overflow-hidden">
+        <div className="relative h-75 w-full bg-slate-200 rounded-xl overflow-hidden">
           <Cropper
             image={image}
             crop={crop}
             zoom={zoom}
-            aspect={1} // 👈 دايرة
+            aspect={1} 
             cropShape="round"
             onCropChange={setCrop}
             onZoomChange={setZoom}
@@ -46,7 +46,7 @@ export default function ImageCropModal({ image, onClose, onSave }) {
           </button>
 
           <button
-            onClick={() => onSave(image)} // 🔥 هنا هنبعت الصورة
+            onClick={() => onSave(image)} 
             className="px-3 py-1 rounded bg-blue-600 text-white"
           >
             Save

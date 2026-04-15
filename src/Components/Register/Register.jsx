@@ -74,7 +74,7 @@ export default function Register() {
   return (
     <section className="order-1 w-full max-w-[430px] mx-auto">
       <Helmet>
-        <title>Register</title>
+        <title>Create Account | Route Posts</title>
       </Helmet>
       <div className="rounded-2xl bg-white p-4 sm:p-6">
         {/* Header */}
@@ -213,7 +213,7 @@ export default function Register() {
           {/* password */}
           <div className="relative">
             <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                <FaKey />
+              <FaKey />
             </span>
 
             <input
@@ -234,7 +234,7 @@ export default function Register() {
           {/* Confirm */}
           <div className="relative">
             <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                <FaKey />
+              <FaKey />
             </span>
 
             <input

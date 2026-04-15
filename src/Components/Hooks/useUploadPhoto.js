@@ -5,7 +5,7 @@ import { AuthContext } from "../../Context/AuthContext";
 
 export function useUploadPhoto() {
   const queryClient = useQueryClient();
-  const { setUserData } = useContext(AuthContext); // 🔥 أهم سطر
+  const { setUserData } = useContext(AuthContext); 
 
   return useMutation({
     mutationFn: (formData) => {
@@ -21,7 +21,6 @@ export function useUploadPhoto() {
     },
 
     onSuccess: async () => {
-      // 🔥 نجيب أحدث بيانات اليوزر
       const { data } = await axios.get(
         "https://route-posts.routemisr.com/users/profile-data",
         {
@@ -31,10 +30,8 @@ export function useUploadPhoto() {
         },
       );
 
-      // 🔥 نحدث الـ Context
       setUserData(data.data.user);
 
-      // 🔥 sync باقي الدنيا
       queryClient.invalidateQueries({ queryKey: ["profile"] });
       queryClient.invalidateQueries({ queryKey: ["posts"] });
       queryClient.invalidateQueries({ queryKey: ["userPosts"] });

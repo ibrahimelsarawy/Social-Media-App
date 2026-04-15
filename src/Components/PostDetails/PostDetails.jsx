@@ -22,7 +22,7 @@ export default function PostDetails() {
     queryKey: ["getSinglePosts", id],
     queryFn: getPostDetails,
     staleTime: 1000 * 50,
-    refetchOnWindowFocus: false, // 🔥 يمنع ريكوستات زيادة
+    refetchOnWindowFocus: false, 
   });
 
   if (isLoading) return <Loader />;
@@ -55,7 +55,6 @@ if (isError || !data?.data?.post) {
         Back
       </button>
 
-      {/* 📌 Post */}
       <PostCard post={post} isPostDetails={true} />
     </div>
   );

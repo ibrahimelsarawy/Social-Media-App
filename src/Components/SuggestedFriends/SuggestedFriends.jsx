@@ -85,7 +85,6 @@ export default function SuggestedFriends() {
                   <button
                     onClick={() => {
                       
-                      // ✅ نضيفه مرة واحدة بس
                       setLoadingIds((prev) => {
                         const newSet = new Set(prev);
                         newSet.add(user._id);

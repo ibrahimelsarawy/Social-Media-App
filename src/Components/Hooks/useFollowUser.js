@@ -24,12 +24,10 @@ export function useFollowUser() {
         queryKey: ["profile", userId],
       });
 
-      // 🔥 الصفحة دي
       queryClient.invalidateQueries({
         queryKey: ["all-suggestions"],
       });
 
-      // 🔥 الهوم
       queryClient.invalidateQueries({
         queryKey: ["suggestedFriends"],
       });

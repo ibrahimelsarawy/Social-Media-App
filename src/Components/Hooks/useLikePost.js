@@ -17,7 +17,7 @@ export function useLikePost(userId) {
       );
     },
 
-    // 💣 OPTIMISTIC UPDATE
+    //  OPTIMISTIC UPDATE
     onMutate: async (postId) => {
       await Promise.all([
         queryClient.cancelQueries({ queryKey: ["posts"] }),
@@ -36,9 +36,7 @@ export function useLikePost(userId) {
         postId,
       ]);
 
-      // =========================
-      // 🔥 UPDATE HOME POSTS
-      // =========================
+      //  UPDATE HOME POSTS
       previousPosts.forEach(([key]) => {
         queryClient.setQueryData(key, (old) => {
           if (!old?.pages) return old;
@@ -68,9 +66,7 @@ export function useLikePost(userId) {
         });
       });
 
-      // =========================
-      // 🔥 UPDATE PROFILE POSTS
-      // =========================
+      // UPDATE PROFILE POSTS
       previousUserPosts.forEach(([key]) => {
         queryClient.setQueryData(key, (old) => {
           if (!old?.data?.posts) return old;
@@ -100,9 +96,7 @@ export function useLikePost(userId) {
         });
       });
 
-      // =========================
-      // 🔥 UPDATE POST DETAILS
-      // =========================
+      //  UPDATE POST DETAILS
       queryClient.setQueryData(["getSinglePosts", postId], (old) => {
         if (!old) return old;
 
@@ -132,7 +126,6 @@ export function useLikePost(userId) {
       return { previousPosts, previousUserPosts, previousSingle };
     },
 
-    // ❌ لو فشل
     onError: (err, postId, context) => {
       if (!context) return;
 
@@ -150,11 +143,10 @@ export function useLikePost(userId) {
       );
     },
 
-    // ✅ SYNC مع السيرفر
     onSuccess: (res, postId) => {
       const updatedPost = res.data.data.post;
 
-      // 🔥 HOME
+      //  HOME
       const postsQueries = queryClient.getQueriesData({
         queryKey: ["posts"],
       });
@@ -170,9 +162,9 @@ export function useLikePost(userId) {
               posts: page.posts.map((p) =>
                 p._id === postId
                   ? {
-                      ...p, // القديم فيه sharedPost
-                      ...updatedPost, // الجديد فيه likes
-                      sharedPost: p.sharedPost, // 👈 نحافظ عليه
+                      ...p,
+                      ...updatedPost,
+                      sharedPost: p.sharedPost, 
                     }
                   : p,
               ),
@@ -181,7 +173,7 @@ export function useLikePost(userId) {
         });
       });
 
-      // 🔥 PROFILE
+      //  PROFILE
       const userPostsQueries = queryClient.getQueriesData({
         queryKey: ["userPosts"],
       });
@@ -197,9 +189,9 @@ export function useLikePost(userId) {
               posts: old.data.posts.map((p) =>
                 p._id === postId
                   ? {
-                      ...p, // القديم فيه sharedPost
-                      ...updatedPost, // الجديد فيه likes
-                      sharedPost: p.sharedPost, // 👈 نحافظ عليه
+                      ...p, 
+                      ...updatedPost, 
+                      sharedPost: p.sharedPost, 
                     }
                   : p,
               ),
@@ -208,7 +200,7 @@ export function useLikePost(userId) {
         });
       });
 
-      // 🔥 DETAILS
+      //  DETAILS
       queryClient.setQueryData(["getSinglePosts", postId], (old) => {
         if (!old) return old;
 

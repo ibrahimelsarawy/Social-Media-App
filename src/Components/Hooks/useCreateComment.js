@@ -1,4 +1,3 @@
-// hooks/useCreateComment.js
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createComment } from "../services/postService";
@@ -9,7 +8,6 @@ export const useCreateComment = (postId) => {
   return useMutation({
     mutationFn: (content) => createComment({ postId, content }),
 
-    // 💣 optimistic
     onMutate: async (content) => {
       await queryClient.cancelQueries(["getPostComments", postId]);
 
@@ -47,7 +45,6 @@ export const useCreateComment = (postId) => {
       return { previousComments };
     },
 
-    // ❌ rollback
     onError: (err, variables, context) => {
       queryClient.setQueryData(
         ["getPostComments", postId],
@@ -55,7 +52,6 @@ export const useCreateComment = (postId) => {
       );
     },
 
-    // ✅ sync
     onSettled: () => {
       queryClient.invalidateQueries(["getPostComments", postId]);
     },

@@ -85,7 +85,7 @@ const router = createBrowserRouter([
         ),
         children: [
           {
-            index: true, // 🔥 أهم سطر
+            index: true,
             element: <ChangePassword />,
           },
           {

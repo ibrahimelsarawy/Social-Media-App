@@ -14,21 +14,20 @@ export const fetchPosts = async ({
     limit: 10,
   };
 
-  // 🔥 FEED
+  //  FEED
   if (activeTab === "feed") {
     url = `${BASE_URL}/posts/feed`;
     params.only = "following";
   }
 
-  // 🔥 COMMUNITY
+  //  COMMUNITY
   else if (activeTab === "community") {
     url = `${BASE_URL}/posts`;
   }
 
-  // 🔥 MY POSTS (🔥 الحل هنا)
   else if (activeTab === "my-posts") {
     url = `${BASE_URL}/posts`;
-    params.user = userId; // 👈 أهم سطر
+    params.user = userId; // 
   }
 
   const { data } = await axios.get(url, {
@@ -57,7 +56,6 @@ export const fetchSavedPosts = async ({ pageParam = 1, token }) => {
   };
 };
 
-// services/postService.js
 
 export const likePost = async (postId, token) => {
   const { data } = await axios.patch(
@@ -87,7 +85,6 @@ export const savePost = async (postId, token) => {
   return data;
 };
 
-// services/postService.js
 
 export const toggleSavePost = async (postId) => {
   return axios.post(
@@ -118,7 +115,6 @@ export const sharePost = async ({ postId, body }) => {
 
   const payload = {};
 
-  // 👇 ابعت body بس لو فيه محتوى
   if (trimmedBody) {
     payload.body = trimmedBody;
   }

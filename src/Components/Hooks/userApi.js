@@ -26,7 +26,7 @@ export const unfollowUser = (id) => {
   });
 };
 
-// ✅ Get User Posts
+//  Get User Posts
 export const getUserPosts = async (userId) => {
   const token = localStorage.getItem("userToken");
 
@@ -41,7 +41,7 @@ export const getUserPosts = async (userId) => {
 
   return data;
 };
-// ✅ Get User Profile
+//  Get User Profile
 export const getUserProfile = async (id) => {
   if (!id) return null;
 
@@ -56,5 +56,5 @@ export const getUserProfile = async (id) => {
     },
   );
 
-  return data.data.user; // 👈 المهم
+  return data.data.user; 
 };

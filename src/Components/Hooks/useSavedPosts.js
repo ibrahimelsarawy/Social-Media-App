@@ -1,4 +1,3 @@
-// hooks/useSavedPosts.js
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { fetchSavedPosts } from "../services/postService";
 

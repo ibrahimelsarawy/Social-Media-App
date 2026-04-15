@@ -4,7 +4,7 @@ export function formatTimeAgo(dateString) {
 
   const diffInSeconds = Math.floor((now - past) / 1000);
 
-  if (diffInSeconds < 0) return "0s"; // حماية
+  if (diffInSeconds < 0) return "0s"; 
 
   if (diffInSeconds < 60) return `${diffInSeconds}s`;
 

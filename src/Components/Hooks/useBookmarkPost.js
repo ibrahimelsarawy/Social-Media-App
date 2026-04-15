@@ -16,7 +16,6 @@ export function useBookmarkPost() {
         },
       ),
 
-    // ✅ Optimistic بسيط
     onMutate: async (postId) => {
       await queryClient.cancelQueries({ queryKey: ["savedPosts"] });
       await queryClient.cancelQueries({ queryKey: ["userProfile"] });
@@ -82,7 +81,6 @@ export function useBookmarkPost() {
       });
     },
 
-    // ✅ بعد ما السيرفر يرد
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["savedPosts"] });
       queryClient.invalidateQueries({ queryKey: ["userProfile"] }); // 🔥 مهم

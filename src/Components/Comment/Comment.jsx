@@ -4,7 +4,7 @@ import { formatTimeAgo } from "../../utils/timeAgo";
 export default function Comment({ topComment }) {
   const PLACEHOLDER_IMAGE = defaultAvatar;
 
-  // 🔥 safe destructuring
+  //  safe destructuring
   const creator = topComment?.commentCreator || {};
 
   return (

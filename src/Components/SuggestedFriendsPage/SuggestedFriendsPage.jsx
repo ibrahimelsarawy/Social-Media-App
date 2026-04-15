@@ -4,10 +4,9 @@ import { useNavigate } from "react-router-dom";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { useFollowUser } from "../Hooks/useFollowUser";
+import { Helmet } from 'react-helmet';
+import Loader from './../Loader/Loader';
 
-/* =========================
-🔹 API FUNCTION
-========================= */
 const getSuggestions = async ({ pageParam = 1 }) => {
   const token = localStorage.getItem("userToken");
 
@@ -27,19 +26,12 @@ export default function SuggestedFriendsPage() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
 
-  /* =========================
-  🔹 FOLLOW MUTATION
-  ========================= */
   const { mutate } = useFollowUser();
 
-  /* =========================
-  🔹 LOADING IDS
-  ========================= */
+  
   const [loadingIds, setLoadingIds] = useState([]);
 
-  /* =========================
-  🔹 REACT QUERY
-  ========================= */
+  
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useInfiniteQuery({
       queryKey: ["all-suggestions"],
@@ -48,32 +40,29 @@ export default function SuggestedFriendsPage() {
         lastPage?.meta?.pagination?.nextPage || undefined,
     });
 
-  /* =========================
-  🔹 USERS
-  ========================= */
+    
   const users =
     data?.pages?.flatMap((page) => page?.data?.suggestions || []) || [];
 
-  /* =========================
-  🔹 SEARCH
-  ========================= */
+    
   const filteredUsers = users.filter(
     (user) =>
       user?.name && user.name.toLowerCase().includes(search.toLowerCase()),
   );
 
-  /* =========================
-  🔹 LOADING SCREEN
-  ========================= */
+  
   if (isLoading) {
-    return <div className="p-5 text-center font-bold">Loading...</div>;
+    return <Loader/>;
   }
 
   return (
     <div className="mx-auto max-w-7xl px-3 py-3.5">
+            <Helmet><title>Suggested Friends | Route Posts</title></Helmet>
+
       <main className="min-w-0">
+
         <div className="mx-auto max-w-4xl space-y-4">
-          {/* 🔙 BACK */}
+          {/*  BACK */}
           <button
             onClick={() => navigate(-1)}
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
@@ -82,7 +71,7 @@ export default function SuggestedFriendsPage() {
             Back to feed
           </button>
 
-          {/* 📦 CARD */}
+          {/*  CARD */}
           <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             {/* HEADER */}
             <div className="mb-3 flex items-center justify-between">
@@ -98,7 +87,7 @@ export default function SuggestedFriendsPage() {
               </span>
             </div>
 
-            {/* 🔍 SEARCH */}
+            {/*  SEARCH */}
             <label className="relative mb-4 block">
               <Search
                 size={16}
@@ -112,7 +101,7 @@ export default function SuggestedFriendsPage() {
               />
             </label>
 
-            {/* 👥 USERS */}
+            {/*  USERS */}
             <div className="grid gap-3 sm:grid-cols-2">
               {filteredUsers.map((user) => {
                 const isUserLoading = loadingIds.includes(user._id);
@@ -145,7 +134,7 @@ export default function SuggestedFriendsPage() {
                       </div>
                       {/* FOLLOW */}
                       <button
-                        onClick={() => {
+                        onClick={(e) => {
                           e.stopPropagation();
 
                           setLoadingIds((prev) => [...prev, user._id]);
@@ -177,7 +166,7 @@ export default function SuggestedFriendsPage() {
               })}
             </div>
 
-            {/* 🔄 LOAD MORE */}
+            {/*  LOAD MORE */}
             <button
               onClick={() => fetchNextPage()}
               disabled={!hasNextPage || isFetchingNextPage}

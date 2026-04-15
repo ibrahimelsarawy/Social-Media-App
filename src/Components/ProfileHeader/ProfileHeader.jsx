@@ -25,8 +25,8 @@ export default function ProfileHeader({
     }) || false;
   const { mutate: followUser, isLoading } = useFollowUser();
   const handleFollow = () => {
-    setLocalFollow((prev) => !prev); // 🔥 UI فوري
-    followUser(user._id); // 🔥 API
+    setLocalFollow((prev) => !prev); 
+    followUser(user._id); 
   };
 
   const [selectedFile, setSelectedFile] = useState(null);
@@ -98,7 +98,7 @@ export default function ProfileHeader({
                     <span className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                   </div>
                 )}
-                {/* upload profile (بس لنفسي) */}
+                {/* {upload profile } */}
                 {isMyProfile && (
                   <label className="absolute bottom-1 right-1 bg-blue-600 text-white p-2 rounded-full cursor-pointer">
                     <FiCamera size={14} />
@@ -140,10 +140,8 @@ export default function ProfileHeader({
 
             {/* BUTTON / STATS */}
             <div className="flex items-center gap-3">
-              {/* صفحتي */}
               {isMyProfile && <ProfileStatsFollowers user={user} />}
 
-              {/* يوزر تاني */}
               {!isMyProfile && (
                 <button
                   onClick={() => followUser(user._id)}
@@ -156,7 +154,6 @@ export default function ProfileHeader({
                 >
                   {isLoading ? (
                     <>
-                      {/* 🔄 Spinner */}
                       <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                       Processing...
                     </>
@@ -177,7 +174,6 @@ export default function ProfileHeader({
           </div>
         </div>
 
-        {/* BOTTOM (بس لنفسي) */}
         {isMyProfile && (
           <div className="p-5 grid gap-4 lg:grid-cols-[2fr_1fr]">
             <AboutCard user={user} />

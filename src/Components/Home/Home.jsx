@@ -19,7 +19,6 @@ export default function Home() {
 
   const token = localStorage.getItem("userToken");
 
-  // 🔐 decode safely
   let userId = null;
   try {
     const decoded = token ? jwtDecode(token) : null;
@@ -49,23 +48,23 @@ export default function Home() {
   } = useSavedPosts(token, activeTab);
   const isMainLoading = activeTab === "saved" ? isSavedLoading : isLoading;
   // ================= DATA =================
-  // 1️⃣ all posts
+  //  all posts
   const allPosts = useMemo(() => {
     return data?.pages?.flatMap((page) => page?.posts ?? []) ?? [];
   }, [data]);
 
-  // 2️⃣ saved posts
+  // 2 saved posts
   const savedPosts = useMemo(() => {
     return savedData?.pages?.flatMap((page) => page?.posts ?? []) ?? [];
   }, [savedData]);
 
-  // 3️⃣ filter (my posts)
+  // 3 filter (my posts)
   const filteredPosts = allPosts;
-  // 4️⃣ display
+  // 4 display
   const displayPosts = useMemo(() => {
     return activeTab === "saved" ? savedPosts : allPosts;
   }, [activeTab, savedPosts, allPosts]);
-  // 5️⃣ clean (🔥 بعدهم كلهم)
+  // 5 clean
   const cleanPosts = useMemo(() => {
     return displayPosts.filter((post) => post && (post._id || post.id));
   }, [displayPosts]);
@@ -88,20 +87,20 @@ export default function Home() {
   return (
     <>
       <Helmet>
-        <title>Home Page</title>
+        <title>Home Feed | Route Posts</title>
       </Helmet>
 
       <div className="mx-auto w-full max-w-7xl px-0 sm:px-3 py-3.5">
         <main className="min-w-0">
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[240px_minmax(0,1fr)_300px]">
-            {/* 🔥 SIDEBAR */}
+            {/*  SIDEBAR */}
             <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
-            {/* 🔥 FEED */}
+            {/*  FEED */}
             <section className="space-y-4 w-full">
               <MobileTabs activeTab={activeTab} setActiveTab={setActiveTab} />
 
-              {/* 🔥 MOBILE SUGGESTED BUTTON */}
+              {/*  MOBILE SUGGESTED BUTTON */}
               <div className="xl:hidden px-2">
                 <button
                   onClick={() => setShowFriends((prev) => !prev)}
@@ -136,17 +135,17 @@ export default function Home() {
                 </button>
               </div>
 
-              {/* 🔥 MOBILE FRIENDS LIST */}
+              {/*  MOBILE FRIENDS LIST */}
               {showFriends && (
                 <div className="xl:hidden mt-2 px-2">
                   <SuggestedFriends />
                 </div>
               )}
 
-              {/* 🔥 CREATE POST */}
+              {/* CREATE POST */}
               <PostCreation />
 
-              {/* 🔥 LOADING */}
+              {/*  LOADING */}
               {isMainLoading && cleanPosts.length === 0 && (
                 <div className="space-y-4">
                   {Array.from({ length: 3 }).map((_, i) => (
@@ -155,7 +154,7 @@ export default function Home() {
                 </div>
               )}
 
-              {/* 🔥 POSTS */}
+              {/* POSTS */}
               {!isMainLoading &&
                 cleanPosts.map((post, index) => {
                   const isLast = index === cleanPosts.length - 1;
@@ -171,7 +170,7 @@ export default function Home() {
                   return <PostCard key={post._id || post.id} post={post} />;
                 })}
 
-              {/* 🔥 LOAD MORE */}
+              {/* LOAD MORE */}
               {(isFetchingNextPage || isFetchingSaved) && (
                 <>
                   <PostSkeleton />
@@ -179,7 +178,7 @@ export default function Home() {
                 </>
               )}
 
-              {/* 🔥 EMPTY SAVED */}
+              {/* EMPTY SAVED */}
               {!isSavedLoading &&
                 activeTab === "saved" &&
                 savedPosts.length === 0 && (
@@ -188,7 +187,7 @@ export default function Home() {
                   </p>
                 )}
 
-              {/* 🔥 END */}
+              {/* END */}
               {(activeTab === "saved"
                 ? !hasSavedNext && savedPosts.length > 0
                 : !hasNextPage && allPosts.length > 0) && (
@@ -198,7 +197,7 @@ export default function Home() {
               )}
             </section>
 
-            {/* 🔥 DESKTOP FRIENDS */}
+            {/* DESKTOP FRIENDS */}
             <div className="hidden xl:block">
               <SuggestedFriends />
             </div>

@@ -7,12 +7,11 @@ export const useInfiniteScroll = (callback, canLoad, loading) => {
     (node) => {
       if (loading || !canLoad) return;
 
-      // افصل القديم
       if (observer.current) observer.current.disconnect();
 
       observer.current = new IntersectionObserver((entries) => {
         if (entries[0].isIntersecting) {
-          callback(); // هينفذ fetchNextPage
+          callback(); 
         }
       });
 

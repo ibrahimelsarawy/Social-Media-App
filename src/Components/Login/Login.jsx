@@ -69,7 +69,7 @@ export default function Login() {
   return (
     <section className="order-1 w-full max-w-[430px] mx-auto">
       <Helmet>
-        <title>Login</title>
+        <title>Sign In | Route Posts </title>
       </Helmet>
       <div className="rounded-2xl bg-white p-4 sm:p-6">
         {/* Header */}

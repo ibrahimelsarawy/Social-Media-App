@@ -5,10 +5,9 @@ import { AuthContext } from "../../Context/AuthContext";
 
 export default function ProfileDropdown({ open, setOpen }) {
   const menuRef = useRef();
-  const { logout } = useContext(AuthContext); // ✅
-  const navigate = useNavigate(); // ✅
+  const { logout } = useContext(AuthContext); 
+  const navigate = useNavigate(); 
 
-  // يقفل لما تدوس بره
   useEffect(() => {
     function handleClickOutside(e) {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
@@ -49,9 +48,9 @@ export default function ProfileDropdown({ open, setOpen }) {
 
       <button
         onClick={() => {
-          logout(); // ✅ logout حقيقي
-          setOpen(false); // يقفل المينيو
-          navigate("/login"); // يروح لوجين
+          logout(); 
+          setOpen(false); 
+          navigate("/login"); 
         }}
         className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50"
       >

@@ -16,7 +16,7 @@ export default function CommentCreation({ postId, queryKey }) {
   const fileRef = useRef(null);
   const [preview, setPreview] = useState(null);
   const { userData } = useContext(AuthContext);
-  const { register, handleSubmit, reset, watch } = useForm({
+  const { register, handleSubmit, reset, watch, setValue } = useForm({
     defaultValues: {
       body: "",
       image: "",
@@ -33,7 +33,10 @@ export default function CommentCreation({ postId, queryKey }) {
     };
 
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
   }, []);
   function createComment(formData) {
     return axios.post(
@@ -74,7 +77,7 @@ export default function CommentCreation({ postId, queryKey }) {
                   content: text,
                   createdAt: new Date().toISOString(),
                   commentCreator: {
-                    _id: userData?._id, // 🔥 دي المهمة
+                    _id: userData?._id, 
 
                     name: userData?.name || "You",
                     photo: userData?.photo || null,
@@ -91,16 +94,14 @@ export default function CommentCreation({ postId, queryKey }) {
       return { previousComments };
     },
 
-    // ❌ rollback
     onError: (err, variables, context) => {
       query.setQueryData(queryKey, context.previousComments);
       toast.error("Can't Create Comment ❌");
     },
 
-    // ✅ sync
     onSuccess: () => {
       query.invalidateQueries({ queryKey });
-      reset();
+      setValue("body", "");
       setPreview(null);
 
       if (fileRef.current) fileRef.current.value = "";
@@ -124,7 +125,7 @@ export default function CommentCreation({ postId, queryKey }) {
 
   const canSend = textValue?.trim() || preview;
 
-  // 🔥 clean memory
+  // clean memory
   useEffect(() => {
     return () => {
       if (preview) URL.revokeObjectURL(preview);
@@ -144,7 +145,7 @@ export default function CommentCreation({ postId, queryKey }) {
         onSubmit={handleSubmit(onSubmit)}
         className="w-full rounded-2xl border border-slate-200 bg-[#f0f2f5] px-2.5 py-1.5 focus-within:border-[#c7dafc] focus-within:bg-white"
       >
-        {/* 🔥 Image Preview */}
+        {/* Image Preview */}
         {preview && (
           <div className="mt-2 relative w-fit">
             <img src={preview} className="max-w-[120px] rounded-lg border" />
@@ -196,21 +197,17 @@ export default function CommentCreation({ postId, queryKey }) {
             <div className="relative" ref={emojiRef}>
               <button
                 type="button"
-                onClick={() => setShowEmoji(!showEmoji)}
+                onClick={() => setShowEmoji((prev) => !prev)}
                 className="inline-flex items-center justify-center rounded-full p-2 text-slate-500 hover:bg-slate-200 hover:text-amber-500"
               >
                 <FaSmile />
               </button>
 
-              {/* 🔥 Emoji Picker */}
               {showEmoji && (
                 <div className="absolute bottom-12 left-0 z-50">
                   <EmojiPicker
                     onEmojiClick={(emojiData) => {
-                      const currentText = textValue || "";
-                      reset({
-                        body: currentText + emojiData.emoji,
-                      });
+                      setValue("body", (textValue || "") + emojiData.emoji);
                     }}
                   />
                 </div>

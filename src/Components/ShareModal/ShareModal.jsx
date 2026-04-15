@@ -6,7 +6,7 @@ import { toast } from "react-toastify";
 export default function ShareModal({ post, onClose, onShared }) {
   const [text, setText] = useState("");
   const { mutate: shareMutate, isPending } = useSharePost();
-  const isDisabled = isPending; // 🔥 بس
+  const isDisabled = isPending; 
 
   const handleShare = () => {
   console.log("share clicked 🔥");
@@ -14,7 +14,7 @@ export default function ShareModal({ post, onClose, onShared }) {
   shareMutate(
     {
       postId: post._id,
-      body: text.trim() || null, // 👈 مهم جدًا
+      body: text.trim() || null, 
     },
     {
       onSuccess: () => {
@@ -34,8 +34,8 @@ export default function ShareModal({ post, onClose, onShared }) {
 };
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40">
-      <div className="w-full max-w-[560px] rounded-2xl border border-slate-200 bg-white shadow-2xl">
+    <div className="fixed inset-0 z-9999 flex items-center justify-center bg-black/40">
+      <div className="w-full max-w-140 rounded-2xl border border-slate-200 bg-white shadow-2xl">
         {/* HEADER */}
         <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
           <h4 className="text-base font-extrabold text-slate-900">
@@ -89,7 +89,7 @@ export default function ShareModal({ post, onClose, onShared }) {
             {post.image && (
               <img
                 src={post.image}
-                className="mt-2 rounded-lg max-h-[250px] object-cover w-full"
+                className="mt-2 rounded-lg max-h-62.5 object-cover w-full"
               />
             )}
           </div>

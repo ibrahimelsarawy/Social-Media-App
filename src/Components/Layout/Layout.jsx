@@ -11,7 +11,7 @@ export default function Layout() {
     <>
       <Navbar />
 
-      {/* 🔥 LOADING AUTOMATIC */}
+      {/* LOADING AUTOMATIC */}
       {navigation.state === "loading" && <Loader />}
 
       <div className="w-full min-h-screen mx-auto sm:px-4 px-0">

@@ -16,7 +16,6 @@ export function useLikeComment(userId) {
         }
       ),
 
-    // 🔥 OPTIMISTIC UPDATE
     onMutate: async ({ postId, commentId }) => {
       await queryClient.cancelQueries({
         queryKey: ["getPostComments", postId],
@@ -44,7 +43,6 @@ export function useLikeComment(userId) {
                   const likesArr = c.likes || [];
                   const isLiked = likesArr.includes(userId);
 
-                  // 🔥 الحل الصح
                   const newLikes = isLiked
                     ? likesArr.filter((id) => id !== userId)
                     : [...likesArr, userId];
@@ -52,7 +50,7 @@ export function useLikeComment(userId) {
                   return {
                     ...c,
                     likes: newLikes,
-                    likesCount: newLikes.length, // ✅ مفيش -1 خالص
+                    likesCount: newLikes.length,
                   };
                 }),
               },
@@ -64,7 +62,6 @@ export function useLikeComment(userId) {
       return { previous };
     },
 
-    // ❌ لو حصل error رجّع القديم
     onError: (err, variables, context) => {
       queryClient.setQueryData(
         ["getPostComments", variables.postId],
@@ -72,7 +69,6 @@ export function useLikeComment(userId) {
       );
     },
 
-    // 🔄 sync مع السيرفر
     onSettled: (_, __, variables) => {
       queryClient.invalidateQueries({
         queryKey: ["getPostComments", variables.postId],

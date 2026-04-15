@@ -9,7 +9,6 @@ export default function AuthContextprovider({ children }) {
   const [userId, setuserId] = useState(null);
   const [userData, setUserData] = useState(null);
 
-  // ✅ 1. هات التوكن أول مرة
   useEffect(() => {
     const token = localStorage.getItem("userToken");
     if (token) {
@@ -17,7 +16,6 @@ export default function AuthContextprovider({ children }) {
     }
   }, []);
 
-  // ✅ 2. فك التوكن
   useEffect(() => {
     if (userLogin) {
       const { user } = jwtDecode(userLogin);
@@ -27,7 +25,6 @@ export default function AuthContextprovider({ children }) {
     }
   }, [userLogin]);
 
-  // ✅ 3. هات بيانات اليوزر من API
   useEffect(() => {
     async function getUserData() {
       if (userLogin) {
@@ -41,7 +38,7 @@ export default function AuthContextprovider({ children }) {
             },
           );
 
-          setUserData(data.data.user); // ✅ الصح
+          setUserData(data.data.user); 
         } catch (error) {
           console.log(error);
         }
@@ -51,7 +48,6 @@ export default function AuthContextprovider({ children }) {
     getUserData();
   }, [userLogin]);
 
-  // ✅ 4. logout
   function logout() {
     localStorage.removeItem("userToken");
     setUserLogin(null);
@@ -65,8 +61,8 @@ export default function AuthContextprovider({ children }) {
         userLogin,
         setUserLogin,
         userId,
-        userData, // ✅ مهم جدًا
-        setUserData, // 🔥 ضيف دي
+        userData, 
+        setUserData, 
         logout,
       }}
     >

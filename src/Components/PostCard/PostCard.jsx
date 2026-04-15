@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 
 import { HiDotsHorizontal } from "react-icons/hi";
-import { FaThumbsUp } from "react-icons/fa";
+import { FaLock, FaThumbsUp, FaUserFriends } from "react-icons/fa";
 import { FaRegCommentDots } from "react-icons/fa6";
 import { IoShareSocial } from "react-icons/io5";
 import { FaEarthAfrica } from "react-icons/fa6";
@@ -33,7 +33,7 @@ import { useSharePost } from "../Hooks/useSharePost";
 import ShareModal from "./../ShareModal/ShareModal";
 
 export default function PostCard({ post, isPostDetails = false }) {
-  if (!post) return null; // 🔥 أهم سطر في حياتك دلوقتي
+  if (!post) return null;
   const { body, image, createdAt, user, _id, topComment } = post;
   const id = _id;
   const { name, photo, _id: userId } = user;
@@ -94,6 +94,23 @@ export default function PostCard({ post, isPostDetails = false }) {
       Object.values(likeTimeout.current).forEach(clearTimeout);
     };
   }, []);
+
+  const privacyMap = {
+    public: {
+      icon: <FaEarthAfrica size={11} />,
+      label: "Public",
+    },
+    following: {
+      icon: <FaUserFriends size={11} />,
+      label: "Followers",
+    },
+    only_me: {
+      icon: <FaLock size={11} />,
+      label: "Only me",
+    },
+  };
+
+  const privacyData = privacyMap[post.privacy] || privacyMap.public;
   const isLiked = post?.likes?.includes(loggedUserId);
   const likesCount = post.likesCount ?? post.likes?.length ?? 0;
   const { mutate: toggleBookmark, isPending: isBookmarking } =
@@ -107,7 +124,7 @@ export default function PostCard({ post, isPostDetails = false }) {
           Authorization: `Bearer ${localStorage.getItem("userToken")}`,
         },
       }),
-    enabled: isPostDetails, // 👈 مهم
+    enabled: isPostDetails,
   });
   const cachedPost = postDetailsData?.data?.data;
 
@@ -155,13 +172,13 @@ export default function PostCard({ post, isPostDetails = false }) {
   const { mutate: deleteMutate } = useMutation({
     mutationFn: deletePost,
 
-    // 🔥 OPTIMISTIC DELETE
+    //  OPTIMISTIC DELETE
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: ["posts"] });
       await queryClient.cancelQueries({ queryKey: ["userPosts"] });
       await queryClient.cancelQueries({ queryKey: ["savedPosts"] });
 
-      // 🔥 HOME
+      //  HOME
       const postsQueries = queryClient.getQueriesData({
         queryKey: ["posts"],
       });
@@ -180,7 +197,7 @@ export default function PostCard({ post, isPostDetails = false }) {
         });
       });
 
-      // 🔥 PROFILE
+      // PROFILE
       const userPostsQueries = queryClient.getQueriesData({
         queryKey: ["userPosts"],
       });
@@ -199,7 +216,7 @@ export default function PostCard({ post, isPostDetails = false }) {
         });
       });
 
-      // 🔥 SAVED
+      // SAVED
       queryClient.setQueryData(["savedPosts"], (old) => {
         if (!old?.data?.bookmarks) return old;
 
@@ -213,12 +230,10 @@ export default function PostCard({ post, isPostDetails = false }) {
       });
     },
 
-    // ❌ لو حصل error (اختياري تعمل rollback)
     onError: () => {
       toast.error("Error ❌");
     },
 
-    // ✅ Sync مع السيرفر
     onSuccess: () => {
       toast.success("Post Deleted 👍");
 
@@ -264,7 +279,7 @@ export default function PostCard({ post, isPostDetails = false }) {
     },
   });
   const handleBookmark = () => {
-    setLocalSaved((prev) => !prev); // 🔥 instant UI
+    setLocalSaved((prev) => !prev);
 
     toggleBookmark(id, {
       onError: () => {
@@ -273,7 +288,7 @@ export default function PostCard({ post, isPostDetails = false }) {
       },
     });
 
-    setOpenMenu(false); // 🔥 يقفل المينيو
+    setOpenMenu(false);
   };
   const commentsCount =
     data?.data?.data?.comments?.length ??
@@ -300,7 +315,7 @@ export default function PostCard({ post, isPostDetails = false }) {
         <ShareModal
           post={post}
           onClose={() => setShowShare(false)}
-          onShared={() => setLocalShared(true)} // 🔥 أهم سطر
+          onShared={() => setLocalShared(true)}
         />
       )}
 
@@ -338,8 +353,8 @@ export default function PostCard({ post, isPostDetails = false }) {
                 </span>
                 <span>·</span>
                 <span className="flex items-center gap-1">
-                  <FaEarthAfrica size={11} />
-                  Public
+                  {privacyData.icon}
+                  {privacyData.label}
                 </span>
               </div>
             </div>
@@ -633,11 +648,11 @@ export default function PostCard({ post, isPostDetails = false }) {
 
           <button
             onClick={() => {
-              if (localShared) return; // ❌ مفيش أي toast
+              if (localShared) return;
 
               setShowShare(true);
             }}
-            disabled={localShared} // 🔥 دي أهم إضافة
+            disabled={localShared}
             className={`flex items-center justify-center gap-2 p-2 rounded-md
     ${localShared ? "opacity-50 cursor-not-allowed" : "hover:bg-slate-100"}`}
           >
@@ -645,7 +660,7 @@ export default function PostCard({ post, isPostDetails = false }) {
             {localShared ? "Shared" : "Share"}
           </button>
         </div>
-        {/* 🔥 TOP COMMENT */}
+        {/*  TOP COMMENT */}
         {!isPostDetails && !showComments && topComment && (
           <TopComment
             topComment={topComment}
