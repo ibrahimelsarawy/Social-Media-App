@@ -18,32 +18,27 @@ export default function PostDetails() {
     });
   }
 
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ["getSinglePosts", id],
     queryFn: getPostDetails,
-    staleTime: 1000 * 50,
-    refetchOnWindowFocus: false, 
+    select: (res) => res.data.data.post, // 🔥
   });
 
   if (isLoading) return <Loader />;
-
-if (isError || !data?.data?.post) {
-  return (
-    <div className="mx-auto max-w-2xl px-3 py-10">
-      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-        <p className="text-lg font-bold text-slate-700">
-          Post not found
-        </p>
-        <p className="text-sm text-slate-500 mt-2">
-          This post may have been deleted or is no longer available.
-        </p>
+  if (isError || !data) {
+    return (
+      <div className="mx-auto max-w-2xl px-3 py-10">
+        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+          <p className="text-lg font-bold text-slate-700">Post not found</p>
+          <p className="text-sm text-slate-500 mt-2">
+            This post may have been deleted or is no longer available.
+          </p>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
-  const post = data?.data?.data?.post;
-
+  const post = data;
   return (
     <div className="mx-auto w-full max-w-3xl px-0 sm:px-3 py-3 space-y-4">
       {/* 🔙 Back */}
